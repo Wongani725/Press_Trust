@@ -326,6 +326,19 @@ export async function approveBeneficiary(req: Request, res: Response): Promise<v
     return;
   }
 
+  const validationAudit = await prisma.auditLog.findFirst({
+    where: { entity_type: 'Beneficiary', entity_id: id, action: 'validate' },
+    orderBy: { created_at: 'desc' },
+  });
+  if (validationAudit?.user_id && validationAudit.user_id === req.user!.userId) {
+    res.status(409).json({
+      status: 'error',
+      data: null,
+      message: 'Maker-checker: the user who validated this beneficiary cannot approve onboarding',
+    });
+    return;
+  }
+
   const updated = await prisma.beneficiary.update({
     where: { id },
     data: { status: 'Active' },

@@ -133,7 +133,7 @@ export async function listConfigs(req: Request, res: Response): Promise<void> {
  *               message: Unknown configuration key
  */
 export async function getConfigByKey(req: Request, res: Response): Promise<void> {
-  const entry = await getConfig(req.params.key);
+  const entry = await getConfig((req.params.key as string));
   if (!entry) {
     res.status(404).json({ status: 'error', data: null, message: 'Unknown configuration key' });
     return;
@@ -229,7 +229,7 @@ export async function getConfigByKey(req: Request, res: Response): Promise<void>
 export async function updateConfigByKey(req: Request, res: Response): Promise<void> {
   const body = updateSchema.parse(req.body);
 
-  const entry = await updateConfig(req.params.key, body.value, req.user!.userId);
+  const entry = await updateConfig((req.params.key as string), body.value, req.user!.userId);
   if (!entry) {
     res.status(404).json({ status: 'error', data: null, message: 'Unknown configuration key' });
     return;

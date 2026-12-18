@@ -8,7 +8,7 @@ import { stringify } from 'csv-stringify/sync';
 // ── Template generation ──
 
 const TEMPLATE_HEADERS = [
-  'first_name', 'last_name', 'gender', 'district', 'school_id', 'program_id',
+  'first_name', 'last_name', 'gender', 'district', 'address', 'school_id', 'program_id',
   'date_of_birth', 'national_id', 'exams_id', 'contact_email', 'contact_phone',
   'academic_year', 'guardian_name', 'guardian_relationship', 'guardian_phone',
 ];
@@ -146,7 +146,7 @@ export async function getTemplateMetadata(req: Request, res: Response): Promise<
     data: {
       headers: TEMPLATE_HEADERS,
       required: ['first_name', 'last_name', 'gender', 'district', 'school_id', 'program_id'],
-      optional: ['date_of_birth', 'national_id', 'exams_id', 'contact_email', 'contact_phone', 'academic_year', 'guardian_name', 'guardian_relationship', 'guardian_phone'],
+      optional: ['date_of_birth', 'national_id', 'exams_id', 'contact_email', 'contact_phone', 'address', 'academic_year', 'guardian_name', 'guardian_relationship', 'guardian_phone'],
       schools,
       programs,
       districts,
@@ -163,6 +163,7 @@ interface ImportRow {
   last_name: string;
   gender: string;
   district: string;
+  address?: string;
   school_id: string;
   program_id: string;
   date_of_birth?: string;
@@ -370,6 +371,7 @@ export async function importBeneficiaries(req: Request, res: Response): Promise<
           last_name: row.last_name.trim(),
           gender: row.gender.trim(),
           district: districtName,
+          address: row.address ? String(row.address).trim() : undefined,
           school_id: schoolId,
           program_id: programId,
           date_of_birth: dob,

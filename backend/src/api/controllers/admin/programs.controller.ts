@@ -7,8 +7,9 @@ import { parsePagination, buildMeta } from '../../../shared/utils/pagination';
 const createProgramSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
-  application_open_date: z.string().datetime().optional(),
-  application_close_date: z.string().datetime().optional(),
+  academic_year: z.string().optional(),
+  application_open_date: z.string().optional(),
+  application_close_date: z.string().optional(),
   budget_ceiling: z.number().min(0).optional(),
   award_types: z.array(z.enum(['one_off', 'recurring', 'renewable'])).optional(),
   funding_source_ids: z.array(z.string().uuid()).optional(),
@@ -18,8 +19,9 @@ const createProgramSchema = z.object({
 const updateProgramSchema = z.object({
   name: z.string().min(1).optional(),
   description: z.string().optional(),
-  application_open_date: z.string().datetime().optional(),
-  application_close_date: z.string().datetime().optional(),
+  academic_year: z.string().optional(),
+  application_open_date: z.string().optional(),
+  application_close_date: z.string().optional(),
   award_types: z.array(z.enum(['one_off', 'recurring', 'renewable'])).optional(),
   funding_source_ids: z.array(z.string().uuid()).optional(),
   required_documents: z.array(z.string().min(1)).optional(),
@@ -52,7 +54,7 @@ async function syncProgramFundingSources(programId: string, fundingSourceIds: st
   if (fundingSourceIds.length > 0) {
     const sources = await prisma.fundingSource.findMany({ where: { id: { in: fundingSourceIds } } });
     if (sources.length !== fundingSourceIds.length) {
-      const found = new Set(sources.map((s) => s.id));
+      const found = new Set(sources.map((s: any) => s.id));
       const missing = fundingSourceIds.filter((id) => !found.has(id));
       throw Object.assign(new Error(`Unknown funding source id(s): ${missing.join(', ')}`), { statusCode: 400 });
     }
@@ -174,6 +176,7 @@ export async function listPrograms(req: Request, res: Response): Promise<void> {
     name: p.name,
     description: p.description,
     status: p.status,
+    academic_year: p.academic_year,
     application_open_date: p.application_open_date,
     application_close_date: p.application_close_date,
     budget_ceiling: p.budget_ceiling,
@@ -264,6 +267,7 @@ export async function createProgram(req: Request, res: Response): Promise<void> 
     data: {
       name: body.name,
       description: body.description,
+      academic_year: body.academic_year,
       application_open_date: body.application_open_date ? new Date(body.application_open_date) : null,
       application_close_date: body.application_close_date ? new Date(body.application_close_date) : null,
       budget_ceiling: body.budget_ceiling ?? 0,
@@ -303,6 +307,7 @@ export async function createProgram(req: Request, res: Response): Promise<void> 
       name: program.name,
       description: program.description,
       status: program.status,
+      academic_year: program.academic_year,
       budget_ceiling: program.budget_ceiling,
       award_types: program.award_types,
       funding_sources: mapFundingSources(withSources),
@@ -410,6 +415,7 @@ export async function getProgram(req: Request, res: Response): Promise<void> {
       name: p.name,
       description: p.description,
       status: p.status,
+      academic_year: p.academic_year,
       application_open_date: p.application_open_date,
       application_close_date: p.application_close_date,
       budget_ceiling: p.budget_ceiling,
@@ -535,6 +541,7 @@ export async function updateProgram(req: Request, res: Response): Promise<void> 
   const oldValues = {
     name: program.name,
     description: program.description,
+    academic_year: program.academic_year,
     application_open_date: program.application_open_date,
     application_close_date: program.application_close_date,
     award_types: program.award_types,
@@ -545,6 +552,7 @@ export async function updateProgram(req: Request, res: Response): Promise<void> 
     data: {
       name: body.name,
       description: body.description,
+      academic_year: body.academic_year,
       application_open_date: body.application_open_date ? new Date(body.application_open_date) : undefined,
       application_close_date: body.application_close_date ? new Date(body.application_close_date) : undefined,
       award_types: body.award_types,
@@ -582,6 +590,7 @@ export async function updateProgram(req: Request, res: Response): Promise<void> 
       name: updated.name,
       description: updated.description,
       status: updated.status,
+      academic_year: updated.academic_year,
       funding_sources: mapFundingSources(withSources),
       required_documents: updated.required_documents || [],
       updated_at: updated.updated_at,

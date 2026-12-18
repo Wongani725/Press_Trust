@@ -137,7 +137,7 @@ export async function login(req: Request, res: Response): Promise<void> {
     const limitedAccessToken = generateAccessToken(payload);
     const refreshToken = generateRefreshToken(payload);
 
-    const programIds = (await prisma.userProgram.findMany({ where: { user_id: user.id }, select: { program_id: true } })).map((p) => p.program_id);
+    const programIds = (await prisma.userProgram.findMany({ where: { user_id: user.id }, select: { program_id: true } })).map((p: any) => p.program_id);
 
     res.json({
       status: 'success',
@@ -157,7 +157,7 @@ export async function login(req: Request, res: Response): Promise<void> {
   const accessToken = generateAccessToken(payload);
   const refreshToken = generateRefreshToken(payload);
 
-  const programIds = (await prisma.userProgram.findMany({ where: { user_id: user.id }, select: { program_id: true } })).map((p) => p.program_id);
+  const programIds = (await prisma.userProgram.findMany({ where: { user_id: user.id }, select: { program_id: true } })).map((p: any) => p.program_id);
 
   res.json({
     status: 'success',
@@ -515,7 +515,7 @@ export async function getSession(req: Request, res: Response): Promise<void> {
 
   const user = await prisma.user.findUnique({
     where: { id: req.user.userId },
-    select: { id: true, name: true, email: true, role: true, status: true, mfa_enabled: true, mfa_method: true },
+    select: { id: true, name: true, email: true, role_name: true, status: true, mfa_enabled: true, mfa_method: true },
   });
 
   if (!user) {
@@ -523,11 +523,20 @@ export async function getSession(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  const programIds = (await prisma.userProgram.findMany({ where: { user_id: user.id }, select: { program_id: true } })).map((p) => p.program_id);
+  const programIds = (await prisma.userProgram.findMany({ where: { user_id: user.id }, select: { program_id: true } })).map((p: any) => p.program_id);
 
   res.json({
     status: 'success',
-    data: { ...user, programs: programIds },
+    data: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role_name,
+      status: user.status,
+      mfa_enabled: user.mfa_enabled,
+      mfa_method: user.mfa_method,
+      programs: programIds,
+    },
     message: 'Session retrieved successfully',
   });
 }

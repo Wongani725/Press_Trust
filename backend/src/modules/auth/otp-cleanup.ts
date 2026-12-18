@@ -1,7 +1,7 @@
-import cron from 'node-cron';
+import cron, { ScheduledTask } from 'node-cron';
 import prisma from '../../infrastructure/database/prisma';
 
-let task: cron.ScheduledTask | null = null;
+let task: ScheduledTask | null = null;
 
 export function startOtpCleanup(): void {
   if (task) return;

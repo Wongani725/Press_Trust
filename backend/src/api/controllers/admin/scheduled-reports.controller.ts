@@ -351,7 +351,7 @@ export async function createScheduledReport(req: Request, res: Response): Promis
  */
 export async function getScheduledReport(req: Request, res: Response): Promise<void> {
   const record = await prisma.scheduledReport.findUnique({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     include: {
       report: { select: { id: true, name: true, source: true, fields: true, filters: true } },
       creator: { select: { id: true, name: true, email: true } },
@@ -464,7 +464,7 @@ export async function getScheduledReport(req: Request, res: Response): Promise<v
 export async function updateScheduledReport(req: Request, res: Response): Promise<void> {
   const body = updateSchema.parse(req.body);
 
-  const existing = await prisma.scheduledReport.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.scheduledReport.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Scheduled report not found' });
     return;
@@ -480,7 +480,7 @@ export async function updateScheduledReport(req: Request, res: Response): Promis
   if (body.recipients !== undefined) data.recipients = body.recipients;
 
   const updated = await prisma.scheduledReport.update({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     data,
   });
 
@@ -552,19 +552,19 @@ export async function updateScheduledReport(req: Request, res: Response): Promis
  *               message: Scheduled report not found
  */
 export async function deleteScheduledReport(req: Request, res: Response): Promise<void> {
-  const existing = await prisma.scheduledReport.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.scheduledReport.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Scheduled report not found' });
     return;
   }
 
-  await prisma.scheduledReport.delete({ where: { id: req.params.id } });
+  await prisma.scheduledReport.delete({ where: { id: (req.params.id as string) } });
 
   await logAudit({
     user_id: req.user!.userId,
     action: 'DELETE_SCHEDULED_REPORT',
     entity_type: 'ScheduledReport',
-    entity_id: req.params.id,
+    entity_id: (req.params.id as string),
     old_values: { name: existing.name },
   });
 
@@ -641,14 +641,14 @@ export async function deleteScheduledReport(req: Request, res: Response): Promis
  *               message: Scheduled report not found
  */
 export async function toggleScheduledReport(req: Request, res: Response): Promise<void> {
-  const existing = await prisma.scheduledReport.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.scheduledReport.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Scheduled report not found' });
     return;
   }
 
   const updated = await prisma.scheduledReport.update({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     data: { enabled: !existing.enabled },
   });
 
@@ -656,7 +656,7 @@ export async function toggleScheduledReport(req: Request, res: Response): Promis
     user_id: req.user!.userId,
     action: updated.enabled ? 'ENABLE_SCHEDULED_REPORT' : 'DISABLE_SCHEDULED_REPORT',
     entity_type: 'ScheduledReport',
-    entity_id: req.params.id,
+    entity_id: (req.params.id as string),
     old_values: { enabled: existing.enabled },
     new_values: { enabled: updated.enabled },
   });
@@ -735,7 +735,7 @@ export async function toggleScheduledReport(req: Request, res: Response): Promis
  */
 export async function runNowScheduledReport(req: Request, res: Response): Promise<void> {
   const schedule = await prisma.scheduledReport.findUnique({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     include: { report: true },
   });
 
@@ -838,7 +838,7 @@ export async function runNowScheduledReport(req: Request, res: Response): Promis
 export async function getScheduleRuns(req: Request, res: Response): Promise<void> {
   const { page, limit, skip } = parsePagination(req.query);
 
-  const where: Record<string, unknown> = { schedule_id: req.params.id };
+  const where: Record<string, unknown> = { schedule_id: (req.params.id as string) };
 
   const [items, total] = await Promise.all([
     prisma.reportRunLog.findMany({

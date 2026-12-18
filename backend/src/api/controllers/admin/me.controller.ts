@@ -834,8 +834,6 @@ export async function createAtRiskFlag(req: Request, res: Response): Promise<voi
     userId: req.user?.userId,
     beneficiaryId: body.beneficiary_id,
     reason: body.reason,
-    thresholdScore: body.threshold_score,
-    attendanceThreshold: body.attendance_threshold,
   });
 
   res.status(201).json({

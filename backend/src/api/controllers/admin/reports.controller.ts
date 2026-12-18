@@ -38,23 +38,44 @@ function parseReportFilters(req: Request): {
   };
 }
 
+interface CommonFilterOptions {
+  dateField?: string;
+  includePeriod?: boolean;
+  includeDistrict?: boolean;
+  includeSchool?: boolean;
+  nestedBeneficiary?: boolean;
+}
+
 function applyCommonFilters(
   where: Record<string, unknown>,
   filters: ReturnType<typeof parseReportFilters>,
-  dateField = 'created_at'
+  options: CommonFilterOptions = {}
 ): void {
+  const {
+    dateField = 'created_at',
+    includePeriod = false,
+    includeDistrict = true,
+    includeSchool = true,
+    nestedBeneficiary = false,
+  } = options;
+
   if (filters.programId) where.program_id = filters.programId;
-  if (filters.district) where.district = filters.district;
-  if (filters.schoolId) where.school_id = filters.schoolId;
   if (filters.status) where.status = filters.status;
-  if (filters.period && where.academic_period === undefined) {
-    // Only add if not already specialized
-    where.academic_period = filters.period;
+  if (includePeriod && filters.period) where.academic_period = filters.period;
+
+  const related: Record<string, unknown> = {};
+  if (includeDistrict && filters.district) related.district = filters.district;
+  if (includeSchool && filters.schoolId) related.school_id = filters.schoolId;
+  if (Object.keys(related).length > 0) {
+    if (nestedBeneficiary) where.beneficiary = { is: related };
+    else Object.assign(where, related);
   }
+
   if (filters.fromDate || filters.toDate) {
-    where[dateField] = {};
-    if (filters.fromDate) (where[dateField] as Record<string, unknown>).gte = new Date(filters.fromDate);
-    if (filters.toDate) (where[dateField] as Record<string, unknown>).lte = new Date(filters.toDate);
+    const range: Record<string, unknown> = {};
+    if (filters.fromDate) range.gte = new Date(filters.fromDate);
+    if (filters.toDate) range.lte = new Date(filters.toDate);
+    where[dateField] = range;
   }
 }
 
@@ -432,7 +453,7 @@ export async function reportAwards(req: Request, res: Response): Promise<void> {
   const { page, limit, skip } = parsePagination(req.query);
 
   const where: Record<string, unknown> = {};
-  applyCommonFilters(where, filters);
+  applyCommonFilters(where, filters, { nestedBeneficiary: true });
 
   const [rows, total] = await Promise.all([
     prisma.award.findMany({
@@ -578,8 +599,7 @@ export async function reportDisbursements(req: Request, res: Response): Promise<
   const { page, limit, skip } = parsePagination(req.query);
 
   const where: Record<string, unknown> = {};
-  applyCommonFilters(where, filters);
-  if (filters.period) where.academic_period = filters.period;
+  applyCommonFilters(where, filters, { includePeriod: true, nestedBeneficiary: true });
 
   const [rows, total] = await Promise.all([
     prisma.disbursement.findMany({

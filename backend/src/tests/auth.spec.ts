@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import jwt from 'jsonwebtoken';
+import { z } from 'zod';
 import { config } from '../shared/config';
+import { hashPassword, verifyPassword } from '../modules/users/domain/password.service';
+import { authenticate } from '../api/middleware/auth.middleware';
+import { authorize } from '../api/middleware/role.middleware';
+import { validate } from '../api/middleware/validate.middleware';
 
 const mockTokenPayload = {
   userId: '123e4567-e89b-12d3-a456-426614174000',
@@ -36,8 +41,6 @@ describe('JWT Utilities', () => {
 
 describe('Password Hashing', () => {
   it('should hash and verify passwords correctly', async () => {
-    const { hashPassword, verifyPassword } = await import('../modules/users/domain/password.service');
-
     const password = 'TestPassword123!';
     const hash = await hashPassword(password);
     expect(hash).not.toBe(password);
@@ -57,8 +60,6 @@ describe('Auth Middleware', () => {
   });
 
   it('should return 401 when no authorization header', async () => {
-    const { authenticate } = await import('../api/middleware/auth.middleware');
-
     const req = { headers: {} } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
     const next = vi.fn();
@@ -75,8 +76,6 @@ describe('Auth Middleware', () => {
   });
 
   it('should return 401 when token is invalid', async () => {
-    const { authenticate } = await import('../api/middleware/auth.middleware');
-
     const req = { headers: { authorization: 'Bearer invalid-token' } } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
     const next = vi.fn();
@@ -93,8 +92,6 @@ describe('Auth Middleware', () => {
   });
 
   it('should call next when token is valid', async () => {
-    const { authenticate } = await import('../api/middleware/auth.middleware');
-
     const token = jwt.sign(mockTokenPayload, config.jwt.secret, { expiresIn: 900 });
     const req = { headers: { authorization: `Bearer ${token}` } } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
@@ -110,8 +107,6 @@ describe('Auth Middleware', () => {
 
 describe('Role Middleware', () => {
   it('should return 401 when no user on request', async () => {
-    const { authorize } = await import('../api/middleware/role.middleware');
-
     const req = {} as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
     const next = vi.fn();
@@ -129,8 +124,6 @@ describe('Role Middleware', () => {
   });
 
   it('should return 403 when role is not allowed', async () => {
-    const { authorize } = await import('../api/middleware/role.middleware');
-
     const req = { user: { userId: '1', email: 'test@test.com', role: 'Operations' } } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
     const next = vi.fn();
@@ -148,8 +141,6 @@ describe('Role Middleware', () => {
   });
 
   it('should call next when role is allowed', async () => {
-    const { authorize } = await import('../api/middleware/role.middleware');
-
     const req = { user: { userId: '1', email: 'test@test.com', role: 'SuperAdmin' } } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
     const next = vi.fn();
@@ -163,9 +154,6 @@ describe('Role Middleware', () => {
 
 describe('Validation Middleware', () => {
   it('should return 422 when validation fails', async () => {
-    const { validate } = await import('../api/middleware/validate.middleware');
-    const { z } = await import('zod');
-
     const schema = z.object({ email: z.string().email() });
     const req = { body: { email: 'not-an-email' } } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
@@ -188,9 +176,6 @@ describe('Validation Middleware', () => {
   });
 
   it('should call next when validation passes', async () => {
-    const { validate } = await import('../api/middleware/validate.middleware');
-    const { z } = await import('zod');
-
     const schema = z.object({ email: z.string().email() });
     const req = { body: { email: 'test@example.com' } } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;

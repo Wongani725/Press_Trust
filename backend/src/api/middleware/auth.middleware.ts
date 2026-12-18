@@ -31,7 +31,7 @@ export function authenticate(req: Request, res: Response, next: NextFunction): v
     res.status(401).json({
       status: 'error',
       data: null,
-      message: 'Token is Invalid or Expired',
+      message: 'Token is invalid or expired',
     });
   }
 }

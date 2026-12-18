@@ -800,7 +800,8 @@ export async function createBankAccount(req: Request, res: Response): Promise<vo
     new_values: { school_id: schoolId, ...body },
   });
 
-  res.status(201).json({ status: 'success', data: account, message: 'Bank account created successfully' });
+  const masked = { ...account, account_number: maskAccountNumber(account.account_number) };
+  res.status(201).json({ status: 'success', data: masked, message: 'Bank account created successfully' });
 }
 
 /**
@@ -873,9 +874,10 @@ export async function createBankAccount(req: Request, res: Response): Promise<vo
  *               message: Bank account not found
  */
 export async function getBankAccount(req: Request, res: Response): Promise<void> {
+  const schoolId = req.params.schoolId as string;
   const id = req.params.id as string;
 
-  const account = await prisma.schoolBankAccount.findUnique({ where: { id } });
+  const account = await prisma.schoolBankAccount.findFirst({ where: { id, school_id: schoolId } });
   if (!account) {
     res.status(404).json({ status: 'error', data: null, message: 'Bank account not found' });
     return;
@@ -976,10 +978,11 @@ export async function getBankAccount(req: Request, res: Response): Promise<void>
  *               message: Bank account not found
  */
 export async function updateBankAccount(req: Request, res: Response): Promise<void> {
+  const schoolId = req.params.schoolId as string;
   const id = req.params.id as string;
   const body = updateBankAccountSchema.parse(req.body);
 
-  const account = await prisma.schoolBankAccount.findUnique({ where: { id } });
+  const account = await prisma.schoolBankAccount.findFirst({ where: { id, school_id: schoolId } });
   if (!account) {
     res.status(404).json({ status: 'error', data: null, message: 'Bank account not found' });
     return;
@@ -1007,7 +1010,8 @@ export async function updateBankAccount(req: Request, res: Response): Promise<vo
     ? 'Bank account updated and pending approval'
     : 'Bank account updated successfully';
 
-  res.json({ status: 'success', data: updated, message });
+  const masked = { ...updated, account_number: maskAccountNumber(updated.account_number) };
+  res.json({ status: 'success', data: masked, message });
 }
 
 /**
@@ -1091,10 +1095,11 @@ export async function updateBankAccount(req: Request, res: Response): Promise<vo
  *               message: Bank account not found
  */
 export async function updateBankAccountStatus(req: Request, res: Response): Promise<void> {
+  const schoolId = req.params.schoolId as string;
   const id = req.params.id as string;
   const { status } = z.object({ status: z.enum(['active', 'inactive']) }).parse(req.body);
 
-  const account = await prisma.schoolBankAccount.findUnique({ where: { id } });
+  const account = await prisma.schoolBankAccount.findFirst({ where: { id, school_id: schoolId } });
   if (!account) {
     res.status(404).json({ status: 'error', data: null, message: 'Bank account not found' });
     return;
@@ -1176,9 +1181,10 @@ export async function updateBankAccountStatus(req: Request, res: Response): Prom
  *               message: Bank account not found
  */
 export async function approveBankAccount(req: Request, res: Response): Promise<void> {
+  const schoolId = req.params.schoolId as string;
   const id = req.params.id as string;
 
-  const account = await prisma.schoolBankAccount.findUnique({ where: { id } });
+  const account = await prisma.schoolBankAccount.findFirst({ where: { id, school_id: schoolId } });
   if (!account) {
     res.status(404).json({ status: 'error', data: null, message: 'Bank account not found' });
     return;
@@ -1268,9 +1274,10 @@ export async function approveBankAccount(req: Request, res: Response): Promise<v
  *               message: Bank account not found
  */
 export async function rejectBankAccount(req: Request, res: Response): Promise<void> {
+  const schoolId = req.params.schoolId as string;
   const id = req.params.id as string;
 
-  const account = await prisma.schoolBankAccount.findUnique({ where: { id } });
+  const account = await prisma.schoolBankAccount.findFirst({ where: { id, school_id: schoolId } });
   if (!account) {
     res.status(404).json({ status: 'error', data: null, message: 'Bank account not found' });
     return;

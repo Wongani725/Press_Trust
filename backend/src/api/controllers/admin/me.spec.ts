@@ -23,6 +23,30 @@ const superAdminToken = jwt.sign(
 );
 
 describe('Admin M&E Endpoints', () => {
+  async function getPaidLinkedPerformance(period = '2026-T1') {
+    const [perfRes, paidRes, reconciledRes] = await Promise.all([
+      request(app)
+        .get(`/api/v1/admin/me/performance?academic_period=${period}`)
+        .set('Authorization', `Bearer ${meToken}`),
+      request(app)
+        .get('/api/v1/admin/disbursements?status=Paid')
+        .set('Authorization', `Bearer ${meToken}`),
+      request(app)
+        .get('/api/v1/admin/disbursements?status=Reconciled')
+        .set('Authorization', `Bearer ${meToken}`),
+    ]);
+
+    const linkedBeneficiaries = new Set(
+      [...(paidRes.body.data?.items || []), ...(reconciledRes.body.data?.items || [])]
+        .filter((d: any) => d.academic_period === period)
+        .map((d: any) => d.beneficiary_id)
+    );
+
+    return (perfRes.body.data?.items || []).find(
+      (p: any) => p.beneficiary?.id && linkedBeneficiaries.has(p.beneficiary.id)
+    );
+  }
+
   // ── Performance ──
 
   it('should list performance records', async () => {
@@ -161,11 +185,7 @@ describe('Admin M&E Endpoints', () => {
   });
 
   it('should block updating performance linked to paid disbursement', async () => {
-    const listRes = await request(app)
-      .get('/api/v1/admin/me/performance?academic_period=2026-T1')
-      .set('Authorization', `Bearer ${meToken}`);
-
-    const record = listRes.body.data.items[0];
+    const record = await getPaidLinkedPerformance('2026-T1');
     if (!record) {
       expect(true).toBe(true);
       return;
@@ -204,11 +224,7 @@ describe('Admin M&E Endpoints', () => {
   });
 
   it('should block deleting performance linked to paid disbursement', async () => {
-    const listRes = await request(app)
-      .get('/api/v1/admin/me/performance?academic_period=2026-T1')
-      .set('Authorization', `Bearer ${meToken}`);
-
-    const record = listRes.body.data.items[0];
+    const record = await getPaidLinkedPerformance('2026-T1');
     if (!record) {
       expect(true).toBe(true);
       return;
@@ -490,7 +506,7 @@ describe('Admin M&E Endpoints', () => {
     }
 
     const meUserRes = await request(app)
-      .get('/api/v1/admin/users?email=tayamuthola@gmail.com')
+      .get('/api/v1/admin/users?email=test.me@presstrust.test')
       .set('Authorization', `Bearer ${superAdminToken}`);
 
     const meUser = meUserRes.body.data.items?.[0];
@@ -517,7 +533,7 @@ describe('Admin M&E Endpoints', () => {
 
   it('should reject intervention creation for non-existent beneficiary', async () => {
     const meUserRes = await request(app)
-      .get('/api/v1/admin/users?email=tayamuthola@gmail.com')
+      .get('/api/v1/admin/users?email=test.me@presstrust.test')
       .set('Authorization', `Bearer ${superAdminToken}`);
 
     const meUser = meUserRes.body.data.items?.[0];

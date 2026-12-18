@@ -301,7 +301,7 @@ export async function createTemplate(req: Request, res: Response): Promise<void>
  */
 export async function getTemplate(req: Request, res: Response): Promise<void> {
   const record = await prisma.notificationTemplate.findUnique({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     include: { creator: { select: { id: true, name: true, email: true } } },
   });
 
@@ -394,7 +394,7 @@ export async function getTemplate(req: Request, res: Response): Promise<void> {
 export async function updateTemplate(req: Request, res: Response): Promise<void> {
   const body = templateUpdateSchema.parse(req.body);
 
-  const existing = await prisma.notificationTemplate.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.notificationTemplate.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Notification template not found' });
     return;
@@ -407,7 +407,7 @@ export async function updateTemplate(req: Request, res: Response): Promise<void>
   if (body.body !== undefined) data.body = body.body;
   if (body.variables !== undefined) data.variables = body.variables;
 
-  const updated = await prisma.notificationTemplate.update({ where: { id: req.params.id }, data });
+  const updated = await prisma.notificationTemplate.update({ where: { id: (req.params.id as string) }, data });
 
   await logAudit({
     user_id: req.user!.userId,
@@ -477,21 +477,21 @@ export async function updateTemplate(req: Request, res: Response): Promise<void>
  *               message: Notification template not found
  */
 export async function deleteTemplate(req: Request, res: Response): Promise<void> {
-  const existing = await prisma.notificationTemplate.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.notificationTemplate.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Notification template not found' });
     return;
   }
 
-  await prisma.notificationLog.deleteMany({ where: { template_id: req.params.id } });
-  await prisma.notificationTrigger.deleteMany({ where: { template_id: req.params.id } });
-  await prisma.notificationTemplate.delete({ where: { id: req.params.id } });
+  await prisma.notificationLog.deleteMany({ where: { template_id: (req.params.id as string) } });
+  await prisma.notificationTrigger.deleteMany({ where: { template_id: (req.params.id as string) } });
+  await prisma.notificationTemplate.delete({ where: { id: (req.params.id as string) } });
 
   await logAudit({
     user_id: req.user!.userId,
     action: 'DELETE_NOTIFICATION_TEMPLATE',
     entity_type: 'NotificationTemplate',
-    entity_id: req.params.id,
+    entity_id: (req.params.id as string),
     old_values: { name: existing.name },
   });
 
@@ -564,7 +564,7 @@ export async function deleteTemplate(req: Request, res: Response): Promise<void>
  *               message: "Failed to send test email: SMTP connection timed out"
  */
 export async function testTemplate(req: Request, res: Response): Promise<void> {
-  const template = await prisma.notificationTemplate.findUnique({ where: { id: req.params.id } });
+  const template = await prisma.notificationTemplate.findUnique({ where: { id: (req.params.id as string) } });
   if (!template) {
     res.status(404).json({ status: 'error', data: null, message: 'Notification template not found' });
     return;
@@ -890,7 +890,7 @@ export async function createTrigger(req: Request, res: Response): Promise<void> 
  */
 export async function getTrigger(req: Request, res: Response): Promise<void> {
   const record = await prisma.notificationTrigger.findUnique({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     include: { template: { select: { id: true, name: true, channel: true } }, creator: { select: { id: true, name: true, email: true } } },
   });
 
@@ -992,7 +992,7 @@ export async function getTrigger(req: Request, res: Response): Promise<void> {
 export async function updateTrigger(req: Request, res: Response): Promise<void> {
   const body = triggerUpdateSchema.parse(req.body);
 
-  const existing = await prisma.notificationTrigger.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.notificationTrigger.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Notification trigger not found' });
     return;
@@ -1017,7 +1017,7 @@ export async function updateTrigger(req: Request, res: Response): Promise<void> 
   if (body.template_id !== undefined) data.template_id = body.template_id;
   if (body.conditions !== undefined) data.conditions = body.conditions;
 
-  const updated = await prisma.notificationTrigger.update({ where: { id: req.params.id }, data });
+  const updated = await prisma.notificationTrigger.update({ where: { id: (req.params.id as string) }, data });
 
   await logAudit({
     user_id: req.user!.userId,
@@ -1087,19 +1087,19 @@ export async function updateTrigger(req: Request, res: Response): Promise<void> 
  *               message: Notification trigger not found
  */
 export async function deleteTrigger(req: Request, res: Response): Promise<void> {
-  const existing = await prisma.notificationTrigger.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.notificationTrigger.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Notification trigger not found' });
     return;
   }
 
-  await prisma.notificationTrigger.delete({ where: { id: req.params.id } });
+  await prisma.notificationTrigger.delete({ where: { id: (req.params.id as string) } });
 
   await logAudit({
     user_id: req.user!.userId,
     action: 'DELETE_NOTIFICATION_TRIGGER',
     entity_type: 'NotificationTrigger',
-    entity_id: req.params.id,
+    entity_id: (req.params.id as string),
     old_values: { name: existing.name },
   });
 
@@ -1171,14 +1171,14 @@ export async function deleteTrigger(req: Request, res: Response): Promise<void> 
  *               message: Notification trigger not found
  */
 export async function toggleTrigger(req: Request, res: Response): Promise<void> {
-  const existing = await prisma.notificationTrigger.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.notificationTrigger.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Notification trigger not found' });
     return;
   }
 
   const updated = await prisma.notificationTrigger.update({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     data: { enabled: !existing.enabled },
   });
 
@@ -1454,13 +1454,13 @@ export async function listMyNotifications(req: Request, res: Response): Promise<
  *               message: Notification not found
  */
 export async function markNotificationRead(req: Request, res: Response): Promise<void> {
-  const existing = await prisma.inAppNotification.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.inAppNotification.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing || existing.user_id !== req.user!.userId) {
     res.status(404).json({ status: 'error', data: null, message: 'Notification not found' });
     return;
   }
 
-  await prisma.inAppNotification.update({ where: { id: req.params.id }, data: { read: true } });
+  await prisma.inAppNotification.update({ where: { id: (req.params.id as string) }, data: { read: true } });
 
   res.json({ status: 'success', data: null, message: 'Notification marked as read' });
 }

@@ -50,7 +50,7 @@ describe('Admin Users Endpoints', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('success');
-    expect(res.body.data.email).toBe('wmsumba@imosys.mw');
+    expect(res.body.data.email).toBe('test.superadmin@presstrust.test');
   });
 
   it('should return 404 for unknown user', async () => {

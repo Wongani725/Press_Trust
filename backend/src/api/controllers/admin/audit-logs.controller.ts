@@ -229,7 +229,7 @@ export async function listAuditLogs(req: Request, res: Response): Promise<void> 
  */
 export async function getAuditLog(req: Request, res: Response): Promise<void> {
   const record = await prisma.auditLog.findUnique({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     include: { user: { select: { id: true, name: true, email: true } } },
   });
 

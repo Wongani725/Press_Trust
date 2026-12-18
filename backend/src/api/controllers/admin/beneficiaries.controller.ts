@@ -12,6 +12,7 @@ const createBeneficiarySchema = z.object({
   last_name: z.string().min(1),
   gender: z.string().min(1),
   district: z.string().min(1),
+  address: z.string().optional(),
   school_id: z.string().uuid(),
   program_id: z.string().uuid(),
   date_of_birth: z.string().optional(),
@@ -33,6 +34,7 @@ const updateBeneficiarySchema = z.object({
   last_name: z.string().min(1).optional(),
   gender: z.string().min(1).optional(),
   district: z.string().min(1).optional(),
+  address: z.string().optional(),
   school_id: z.string().uuid().optional(),
   program_id: z.string().uuid().optional(),
   date_of_birth: z.string().optional(),
@@ -77,6 +79,7 @@ function maskBeneficiary(b: any) {
     contact_email: b.contact_email,
     contact_phone: b.contact_phone,
     district: b.district,
+    address: b.address,
     school: b.school ? { id: b.school.id, name: b.school.name, district: b.school.district } : undefined,
     program: b.program ? { id: b.program.id, name: b.program.name } : undefined,
     status: b.status,
@@ -406,6 +409,7 @@ export async function createBeneficiary(req: Request, res: Response): Promise<vo
       last_name: body.last_name.trim(),
       gender: body.gender.trim(),
       district: body.district.trim(),
+      address: body.address ? body.address.trim() : undefined,
       school_id: body.school_id,
       program_id: body.program_id,
       date_of_birth: dob,
@@ -455,8 +459,8 @@ export async function createBeneficiary(req: Request, res: Response): Promise<vo
 
   eventBus.emit('beneficiary.created', {
     beneficiaryId: refreshed?.id,
-    userId: refreshed?.id,
-    email: refreshed?.email,
+    userId: req.user?.userId,
+    email: refreshed?.contact_email,
     name: `${refreshed?.first_name} ${refreshed?.last_name}`,
     identifier: refreshed?.beneficiary_identifier,
     programId: refreshed?.program_id,
@@ -733,6 +737,7 @@ export async function updateBeneficiary(req: Request, res: Response): Promise<vo
   if (body.last_name) updateData.last_name = body.last_name.trim();
   if (body.gender) updateData.gender = body.gender.trim();
   if (body.district) updateData.district = body.district.trim();
+  if (body.address !== undefined) updateData.address = body.address ? body.address.trim() : null;
   if (body.school_id) updateData.school_id = body.school_id;
   if (body.program_id) updateData.program_id = body.program_id;
   if (body.date_of_birth !== undefined) updateData.date_of_birth = dob;

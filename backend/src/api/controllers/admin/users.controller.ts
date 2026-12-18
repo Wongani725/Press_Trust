@@ -113,13 +113,17 @@ const updateStatusSchema = z.object({
  */
 export async function listUsers(req: Request, res: Response): Promise<void> {
   const { page, limit, skip } = parsePagination(req.query);
-  const roleId = req.query.role as string | undefined;
+  const roleId = (req.query.role_id || req.query.role) as string | undefined;
   const status = req.query.status as string | undefined;
   const q = req.query.q as string | undefined;
+  const email = req.query.email as string | undefined;
+  const programId = (req.query.programId || req.query.program_id) as string | undefined;
 
   const where: Record<string, unknown> = {};
   if (roleId) where.role_id = roleId;
   if (status) where.status = status;
+  if (email) where.email = email;
+  if (programId) where.programs = { some: { program_id: programId } };
   if (q) {
     where.OR = [
       { name: { contains: q, mode: 'insensitive' } },

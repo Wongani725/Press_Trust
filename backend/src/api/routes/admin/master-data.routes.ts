@@ -59,9 +59,9 @@ const updateSchoolStatusSchema = z.object({
   status: z.enum(['active', 'inactive']),
 });
 
-router.get('/admin/schools', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME'), listSchools);
+router.get('/admin/schools', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME', 'Auditor'), listSchools);
 router.post('/admin/schools', authenticate, authorize('SuperAdmin', 'Operations'), validate(createSchoolSchema), createSchool);
-router.get('/admin/schools/:id', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME'), getSchool);
+router.get('/admin/schools/:id', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME', 'Auditor'), getSchool);
 router.put('/admin/schools/:id', authenticate, authorize('SuperAdmin', 'Operations'), validate(updateSchoolSchema), updateSchool);
 router.patch('/admin/schools/:id/status', authenticate, authorize('SuperAdmin', 'Operations'), validate(updateSchoolStatusSchema), updateSchoolStatus);
 
@@ -84,9 +84,9 @@ const updateBankAccountStatusSchema = z.object({
   status: z.enum(['active', 'inactive']),
 });
 
-router.get('/admin/schools/:schoolId/bank-accounts', authenticate, authorize('SuperAdmin', 'Finance'), listBankAccounts);
+router.get('/admin/schools/:schoolId/bank-accounts', authenticate, authorize('SuperAdmin', 'Finance', 'Operations'), listBankAccounts);
 router.post('/admin/schools/:schoolId/bank-accounts', authenticate, authorize('SuperAdmin', 'Finance'), validate(createBankAccountSchema), createBankAccount);
-router.get('/admin/schools/:schoolId/bank-accounts/:id', authenticate, authorize('SuperAdmin', 'Finance'), getBankAccount);
+router.get('/admin/schools/:schoolId/bank-accounts/:id', authenticate, authorize('SuperAdmin', 'Finance', 'Operations'), getBankAccount);
 router.put('/admin/schools/:schoolId/bank-accounts/:id', authenticate, authorize('SuperAdmin', 'Finance'), validate(updateBankAccountSchema), updateBankAccount);
 router.patch('/admin/schools/:schoolId/bank-accounts/:id/status', authenticate, authorize('SuperAdmin', 'Finance'), validate(updateBankAccountStatusSchema), updateBankAccountStatus);
 router.post('/admin/schools/:schoolId/bank-accounts/:id/approve', authenticate, authorize('SuperAdmin', 'Finance'), approveBankAccount);
@@ -129,7 +129,7 @@ const updateDisbursementItemStatusSchema = z.object({
   status: z.enum(['active', 'inactive']),
 });
 
-router.get('/admin/disbursement-items', authenticate, authorize('SuperAdmin', 'Operations', 'Finance'), listDisbursementItems);
+router.get('/admin/disbursement-items', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'Auditor'), listDisbursementItems);
 router.post('/admin/disbursement-items', authenticate, authorize('SuperAdmin'), validate(createDisbursementItemSchema), createDisbursementItem);
 router.put('/admin/disbursement-items/:id', authenticate, authorize('SuperAdmin'), validate(updateDisbursementItemSchema), updateDisbursementItem);
 router.patch('/admin/disbursement-items/:id/status', authenticate, authorize('SuperAdmin'), validate(updateDisbursementItemStatusSchema), updateDisbursementItemStatus);
@@ -149,7 +149,7 @@ const updateReferenceDataStatusSchema = z.object({
   status: z.enum(['active', 'inactive']),
 });
 
-router.get('/admin/reference-data/:type', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME'), listReferenceData);
+router.get('/admin/reference-data/:type', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME', 'Auditor'), listReferenceData);
 router.post('/admin/reference-data/:type', authenticate, authorize('SuperAdmin'), validate(createReferenceDataSchema), createReferenceData);
 router.put('/admin/reference-data/:type/:id', authenticate, authorize('SuperAdmin'), validate(updateReferenceDataSchema), updateReferenceData);
 router.patch('/admin/reference-data/:type/:id/status', authenticate, authorize('SuperAdmin'), validate(updateReferenceDataStatusSchema), updateReferenceDataStatus);

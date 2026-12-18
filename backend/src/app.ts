@@ -29,11 +29,11 @@ if (config.nodeEnv !== 'test') {
   startScheduler();
   initNotificationSystem();
   startOtpCleanup();
-}
 
-app.listen(config.port, () => {
-  console.log(`Server running on port ${config.port} in ${config.nodeEnv} mode`);
-  console.log(`Swagger docs: http://localhost:${config.port}/api/v1/docs`);
-});
+  app.listen(config.port, () => {
+    console.log(`Server running on port ${config.port} in ${config.nodeEnv} mode`);
+    console.log(`Swagger docs: http://localhost:${config.port}/api/v1/docs`);
+  });
+}
 
 export default app;

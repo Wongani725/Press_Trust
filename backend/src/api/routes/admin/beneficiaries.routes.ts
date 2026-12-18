@@ -25,6 +25,7 @@ const createBeneficiarySchema = z.object({
   last_name: z.string().min(1),
   gender: z.string().min(1),
   district: z.string().min(1),
+  address: z.string().optional(),
   school_id: z.string().uuid(),
   program_id: z.string().uuid(),
   date_of_birth: z.string().optional(),
@@ -46,6 +47,7 @@ const updateBeneficiarySchema = z.object({
   last_name: z.string().min(1).optional(),
   gender: z.string().min(1).optional(),
   district: z.string().min(1).optional(),
+  address: z.string().optional(),
   school_id: z.string().uuid().optional(),
   program_id: z.string().uuid().optional(),
   date_of_birth: z.string().optional(),
@@ -76,9 +78,9 @@ const updateGuardianSchema = z.object({
 });
 
 // ── Beneficiaries ──
-router.get('/admin/beneficiaries', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME'), listBeneficiaries);
+router.get('/admin/beneficiaries', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME', 'Auditor'), listBeneficiaries);
 router.post('/admin/beneficiaries', authenticate, authorize('SuperAdmin', 'Operations'), validate(createBeneficiarySchema), createBeneficiary);
-router.get('/admin/beneficiaries/:id', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME'), getBeneficiary);
+router.get('/admin/beneficiaries/:id', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME', 'Auditor'), getBeneficiary);
 router.put('/admin/beneficiaries/:id', authenticate, authorize('SuperAdmin', 'Operations'), validate(updateBeneficiarySchema), updateBeneficiary);
 router.patch('/admin/beneficiaries/:id/status', authenticate, authorize('SuperAdmin', 'Operations'), validate(updateStatusSchema), updateBeneficiaryStatus);
 router.post('/admin/beneficiaries/:id/reinstate', authenticate, authorize('SuperAdmin', 'Operations'), reinstateBeneficiary);
@@ -86,7 +88,7 @@ router.post('/admin/beneficiaries/:id/termination-recommendation', authenticate,
 router.delete('/admin/beneficiaries/:id/termination-recommendation', authenticate, authorize('SuperAdmin', 'Operations', 'ME'), dismissTerminationRecommendation);
 
 // ── Guardians ──
-router.get('/admin/beneficiaries/:id/guardians', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME'), listGuardians);
+router.get('/admin/beneficiaries/:id/guardians', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME', 'Auditor'), listGuardians);
 router.post('/admin/beneficiaries/:id/guardians', authenticate, authorize('SuperAdmin', 'Operations'), validate(createGuardianSchema), createGuardian);
 router.put('/admin/beneficiaries/:id/guardians/:guardianId', authenticate, authorize('SuperAdmin', 'Operations'), validate(updateGuardianSchema), updateGuardian);
 router.delete('/admin/beneficiaries/:id/guardians/:guardianId', authenticate, authorize('SuperAdmin', 'Operations'), deleteGuardian);

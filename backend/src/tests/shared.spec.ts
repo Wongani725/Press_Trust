@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { success, paginated, error } from '../shared/utils/response';
 import { parsePagination, buildMeta } from '../shared/utils/pagination';
+import { errorHandler } from '../api/middleware/error.middleware';
+import { notFoundHandler } from '../api/middleware/not-found.middleware';
 
 describe('Response Helpers', () => {
   it('should return success response with data', () => {
@@ -96,8 +98,6 @@ describe('Pagination Utility', () => {
 
 describe('Error Middleware', () => {
   it('should return 500 for unhandled errors', async () => {
-    const { errorHandler } = await import('../api/middleware/error.middleware');
-
     const err = new Error('Something broke');
     const req = { method: 'GET', path: '/test' } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
@@ -116,8 +116,6 @@ describe('Error Middleware', () => {
 
 describe('Not Found Middleware', () => {
   it('should return 404 for unknown routes', async () => {
-    const { notFoundHandler } = await import('../api/middleware/not-found.middleware');
-
     const req = { method: 'GET', path: '/unknown' } as any;
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
 

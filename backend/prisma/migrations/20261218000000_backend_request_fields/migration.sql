@@ -1,5 +1,7 @@
--- AlterTable
-ALTER TABLE "Program" ADD COLUMN "required_documents" JSONB NOT NULL DEFAULT '[]';
+-- Normalize Program.required_documents created by an earlier migration
+UPDATE "Program" SET "required_documents" = '[]'::jsonb WHERE "required_documents" IS NULL;
+ALTER TABLE "Program" ALTER COLUMN "required_documents" SET DEFAULT '[]';
+ALTER TABLE "Program" ALTER COLUMN "required_documents" SET NOT NULL;
 
 -- AlterTable
 ALTER TABLE "Beneficiary" ADD COLUMN "termination_reason" TEXT,

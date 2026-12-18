@@ -365,7 +365,7 @@ export async function createReportDefinition(req: Request, res: Response): Promi
  */
 export async function getReportDefinition(req: Request, res: Response): Promise<void> {
   const record = await prisma.reportDefinition.findUnique({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     include: { creator: { select: { id: true, name: true, email: true } } },
   });
 
@@ -503,7 +503,7 @@ export async function getReportDefinition(req: Request, res: Response): Promise<
 export async function updateReportDefinition(req: Request, res: Response): Promise<void> {
   const body = updateSchema.parse(req.body);
 
-  const existing = await prisma.reportDefinition.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.reportDefinition.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Report definition not found' });
     return;
@@ -533,7 +533,7 @@ export async function updateReportDefinition(req: Request, res: Response): Promi
   if (body.sort_order !== undefined) data.sort_order = body.sort_order;
 
   const updated = await prisma.reportDefinition.update({
-    where: { id: req.params.id },
+    where: { id: (req.params.id as string) },
     data,
   });
 
@@ -605,21 +605,21 @@ export async function updateReportDefinition(req: Request, res: Response): Promi
  *               message: Report definition not found
  */
 export async function deleteReportDefinition(req: Request, res: Response): Promise<void> {
-  const existing = await prisma.reportDefinition.findUnique({ where: { id: req.params.id } });
+  const existing = await prisma.reportDefinition.findUnique({ where: { id: (req.params.id as string) } });
   if (!existing) {
     res.status(404).json({ status: 'error', data: null, message: 'Report definition not found' });
     return;
   }
 
-  await prisma.reportRunLog.deleteMany({ where: { report_id: req.params.id } });
-  await prisma.scheduledReport.deleteMany({ where: { report_id: req.params.id } });
-  await prisma.reportDefinition.delete({ where: { id: req.params.id } });
+  await prisma.reportRunLog.deleteMany({ where: { report_id: (req.params.id as string) } });
+  await prisma.scheduledReport.deleteMany({ where: { report_id: (req.params.id as string) } });
+  await prisma.reportDefinition.delete({ where: { id: (req.params.id as string) } });
 
   await logAudit({
     user_id: req.user!.userId,
     action: 'DELETE_REPORT_DEFINITION',
     entity_type: 'ReportDefinition',
-    entity_id: req.params.id,
+    entity_id: (req.params.id as string),
     old_values: { name: existing.name, source: existing.source },
   });
 
@@ -776,13 +776,13 @@ export async function executeReportDefinitionHandler(req: Request, res: Response
 
   try {
     const result = await executeReportDefinition({
-      reportDefinitionId: req.params.id,
+      reportDefinitionId: (req.params.id as string),
       format: ['csv', 'pdf', 'xlsx'].includes(format) ? format : 'csv',
       filtersOverride,
       triggeredBy: 'manual',
     });
 
-    await logExport(req.user!.userId, 'report_definition_execute', result.format, { reportId: req.params.id });
+    await logExport(req.user!.userId, 'report_definition_execute', result.format, { reportId: (req.params.id as string) });
 
     const extension = result.format === 'xlsx' ? 'xlsx' : result.format;
     const contentTypeMap: Record<string, string> = {

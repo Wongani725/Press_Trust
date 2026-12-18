@@ -342,6 +342,7 @@ model Program {
   budget_ceiling       Decimal       @default(0)
   budget_utilized      Decimal       @default(0)
   award_types          AwardType[]
+  academic_year        String?
   required_documents   Json          @default("[]")
   eligibility_rules    Json?
   evaluation_rubric    Json?
@@ -451,6 +452,7 @@ model Beneficiary {
   contact_email          String?
   contact_phone          String?
   district               String
+  address                String?
   school_id              String            @db.Uuid
   program_id             String            @db.Uuid
   status                 BeneficiaryStatus @default(Imported)

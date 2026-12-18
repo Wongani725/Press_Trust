@@ -188,7 +188,7 @@ describe('Admin Master Data Endpoints', () => {
     expect(account.account_number).toContain('****');
   });
 
-  it('should show unmasked bank accounts for Finance', async () => {
+  it('should mask bank accounts for everyone by default and allow Finance to reveal', async () => {
     const schoolRes = await request(app)
       .post('/api/v1/admin/schools')
       .set('Authorization', `Bearer ${superAdminToken}`)
@@ -196,10 +196,12 @@ describe('Admin Master Data Endpoints', () => {
 
     const schoolId = schoolRes.body.data.id;
 
-    await request(app)
+    const accountRes = await request(app)
       .post(`/api/v1/admin/schools/${schoolId}/bank-accounts`)
       .set('Authorization', `Bearer ${financeToken}`)
       .send({ bank_name: 'NBS', account_number: '555566667777', account_holder_name: 'Unmask School' });
+
+    const accountId = accountRes.body.data.id;
 
     const res = await request(app)
       .get(`/api/v1/admin/schools/${schoolId}`)
@@ -207,7 +209,14 @@ describe('Admin Master Data Endpoints', () => {
 
     expect(res.status).toBe(200);
     const account = res.body.data.bank_accounts[0];
-    expect(account.account_number).toBe('555566667777');
+    expect(account.account_number).toContain('****');
+
+    const revealRes = await request(app)
+      .post(`/api/v1/admin/schools/${schoolId}/bank-accounts/${accountId}/reveal`)
+      .set('Authorization', `Bearer ${financeToken}`);
+
+    expect(revealRes.status).toBe(200);
+    expect(revealRes.body.data.account_number).toBe('555566667777');
   });
 
   // ── Role restrictions ──

@@ -15,11 +15,14 @@ import {
 
 const router = Router();
 
+const programDateSchema = z.string().refine((value) => !isNaN(new Date(value).getTime()), 'Invalid date');
+
 const createProgramSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
-  application_open_date: z.string().datetime().optional(),
-  application_close_date: z.string().datetime().optional(),
+  academic_year: z.string().optional(),
+  application_open_date: programDateSchema.optional(),
+  application_close_date: programDateSchema.optional(),
   budget_ceiling: z.number().min(0).optional(),
   award_types: z.array(z.enum(['one_off', 'recurring', 'renewable'])).optional(),
   funding_source_ids: z.array(z.string().uuid()).optional(),
@@ -29,8 +32,9 @@ const createProgramSchema = z.object({
 const updateProgramSchema = z.object({
   name: z.string().min(1).optional(),
   description: z.string().optional(),
-  application_open_date: z.string().datetime().optional(),
-  application_close_date: z.string().datetime().optional(),
+  academic_year: z.string().optional(),
+  application_open_date: programDateSchema.optional(),
+  application_close_date: programDateSchema.optional(),
   award_types: z.array(z.enum(['one_off', 'recurring', 'renewable'])).optional(),
   funding_source_ids: z.array(z.string().uuid()).optional(),
   required_documents: z.array(z.string().min(1)).optional(),
@@ -52,9 +56,9 @@ const updateConfigSchema = z.object({
   form_config: z.object({}).passthrough().optional(),
 });
 
-router.get('/admin/programs', authenticate, authorize('SuperAdmin', 'Operations'), listPrograms);
+router.get('/admin/programs', authenticate, authorize('SuperAdmin', 'Operations', 'Auditor', 'Sponsor'), listPrograms);
 router.post('/admin/programs', authenticate, authorize('SuperAdmin', 'Operations'), validate(createProgramSchema), createProgram);
-router.get('/admin/programs/:id', authenticate, authorize('SuperAdmin', 'Operations'), getProgram);
+router.get('/admin/programs/:id', authenticate, authorize('SuperAdmin', 'Operations', 'Auditor', 'Sponsor'), getProgram);
 router.put('/admin/programs/:id', authenticate, authorize('SuperAdmin', 'Operations'), validate(updateProgramSchema), updateProgram);
 router.patch('/admin/programs/:id/status', authenticate, authorize('SuperAdmin', 'Operations'), validate(updateStatusSchema), updateProgramStatus);
 router.put('/admin/programs/:id/budget', authenticate, authorize('SuperAdmin', 'Operations'), validate(updateBudgetSchema), updateProgramBudget);

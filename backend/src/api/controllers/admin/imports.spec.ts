@@ -228,12 +228,12 @@ describe('Admin Imports & Onboarding Endpoints', () => {
     expect(valRes.status).toBe(200);
     expect(valRes.body.data.status).toBe('PendingOnboarding');
 
-    // Approve
-    const appRes = await request(app)
+    // Approve (must be a different user than the validator)
+    const approveRes = await request(app)
       .post(`/api/v1/admin/onboarding/${beneficiaryId}/approve`)
-      .set('Authorization', `Bearer ${opsToken}`);
-    expect(appRes.status).toBe(200);
-    expect(appRes.body.data.status).toBe('Active');
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(approveRes.status).toBe(200);
+    expect(approveRes.body.data.status).toBe('Active');
   });
 
   it('should flag and resolve exception', async () => {

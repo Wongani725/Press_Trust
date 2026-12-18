@@ -1,9 +1,9 @@
-import cron from 'node-cron';
+import cron, { ScheduledTask } from 'node-cron';
 import prisma from '../../infrastructure/database/prisma';
 import { executeReportDefinition, ExecuteReportResult } from './report-executor.service';
 import { sendReportEmail } from '../../infrastructure/email/email.service';
 
-let schedulerTask: cron.ScheduledTask | null = null;
+let schedulerTask: ScheduledTask | null = null;
 
 export function startScheduler(): void {
   if (schedulerTask) return;

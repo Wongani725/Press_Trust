@@ -1487,6 +1487,13 @@ export async function updateDisbursementStatus(req: Request, res: Response): Pro
       data: { balance_remaining: { decrement: toDecimal(disbursement.amount) } },
     });
   }
+  if (currentStatus === 'Paid' && status === 'Failed') {
+    // Payment was previously deducted; restore it when the payment fails
+    await prisma.award.update({
+      where: { id: disbursement.award_id },
+      data: { balance_remaining: { increment: toDecimal(disbursement.amount) } },
+    });
+  }
   if (status === 'Reconciled') {
     updateData.reconciled_at = new Date();
     updateData.reconciled_by = req.user!.userId;

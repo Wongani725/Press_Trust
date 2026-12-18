@@ -47,9 +47,9 @@ const renewSchema = z.object({
 });
 
 // ── Routes ──
-router.get('/admin/awards', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME'), listAwards);
+router.get('/admin/awards', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME', 'Auditor'), listAwards);
 router.post('/admin/awards', authenticate, authorize('SuperAdmin', 'Operations', 'Finance'), validate(createAwardSchema), createAward);
-router.get('/admin/awards/:id', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME'), getAward);
+router.get('/admin/awards/:id', authenticate, authorize('SuperAdmin', 'Operations', 'Finance', 'ME', 'Auditor'), getAward);
 router.put('/admin/awards/:id', authenticate, authorize('SuperAdmin', 'Operations', 'Finance'), validate(updateAwardSchema), updateAward);
 router.patch('/admin/awards/:id/status', authenticate, authorize('SuperAdmin', 'Operations', 'Finance'), validate(updateStatusSchema), updateAwardStatus);
 router.post('/admin/awards/:id/reinstate', authenticate, authorize('SuperAdmin', 'Operations', 'Finance'), reinstateAward);
